@@ -1,0 +1,6 @@
+{
+  "name": "Фенёк — Быстрый файлообменник",
+  "description": "Элегантный файлообменник для мгновенной передачи файлов любого размера с шифрованием в браузере, одноразовыми ссылками и поддержкой CLI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

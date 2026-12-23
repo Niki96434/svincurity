@@ -2,10 +2,13 @@ import express, { type Express, type Request, type Response } from 'express';
 import fs from 'node:fs/promises';
 import { Buffer } from 'node:buffer';
 import path from 'node:path';
+import cors from 'cors';
 
 const app: Express = express();
 const port = 3000;
 const pathToUploads = path.resolve(import.meta.dirname, '..', 'uploads');
+
+app.use(cors());
 
 app.get('/api/uploads', async (req: Request, res: Response) => {
   const files = await fs.readdir(pathToUploads);
@@ -16,8 +19,19 @@ app.get('/api/uploads/:id', async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   const files = await fs.readdir(pathToUploads);
   const fileById = files.find((file) => files.indexOf(file) === id);
+
+  if (req.query.raw === '1') {
+    const name = String(req.query.name ?? fileById ?? '');
+    try {
+      const data = await fs.readFile(pathToUploads + '/' + name);
+      res.status(200).type('text/plain').send(data);
+    } catch {
+      res.status(404).json({ error: 'Not found' });
+    }
+    return;
+  }
+
   res.status(200).json({ file: fileById });
-  return;
 });
 
 app.post('/api/uploads', (req: Request, res: Response) => {
