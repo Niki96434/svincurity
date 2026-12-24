@@ -36,6 +36,14 @@ app.get('/api/uploads/:id', async (req: Request, res: Response) => {
 
 app.post('/api/uploads', (req: Request, res: Response) => {
   const filename = req.headers['x-filename'];
+  /*
+  // исправление уязвимости:
+  убрать ../ в имени при загрузке
+  const name = path.basename(filename)
+  if (!name || !/^[\w.-]+$/.test(name)) {
+    return res.status(400).json({ error: 'Bad filename' });
+  }
+  */
   let chunks: Buffer[] = [];
   req
     .on('data', (chunk: Buffer) => chunks.push(chunk))
@@ -45,6 +53,18 @@ app.post('/api/uploads', (req: Request, res: Response) => {
     })
     .on('end', async () => {
       try {
+        /*
+          // исправление уязвимости:
+          const target = path.resolve(pathToUploads, name);
+          if (!target.startsWith(pathToUploads + path.sep)) { // проверка на путь к файлу (должен содержать директорию /uploads)
+            return res.status(400).json({ error: 'Path traversal' });
+          }
+          await fs.writeFile(
+          target,
+          Buffer.concat(chunks),
+        );
+          res.status(201).json({ name });
+    */
         await fs.writeFile(
           pathToUploads + '/' + filename,
           Buffer.concat(chunks),
